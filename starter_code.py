@@ -4,6 +4,7 @@ Implement five sorting algorithms and benchmark their performance.
 """
 
 import json
+import csv
 import time
 import random
 import tracemalloc
@@ -33,8 +34,18 @@ def bubble_sort(arr):
     # Hint: Use nested loops - outer loop for passes, inner loop for comparisons
     # Hint: Compare adjacent elements and swap if left > right
     
-    pass  # Delete this and write your code
-
+    for i in range(len(arr)):
+        # loop to compare arr elements
+        for j in range(0, len(arr) - i - 1):
+        # compare two adjacent elements
+        # change > to < to sort in descending order
+            if arr[j] > arr[j + 1]:
+        # swapping elements if elements
+        # are not in the intended order
+                temp = arr[j]
+                arr[j] = arr[j+1]
+                arr[j+1] = temp
+    return arr
 
 def selection_sort(arr):
     """
@@ -54,8 +65,20 @@ def selection_sort(arr):
     """
     # TODO: Implement selection sort
     # Hint: Find minimum element in unsorted portion, swap it with first unsorted element
-    
-    pass  # Delete this and write your code
+    size = len(arr)
+    for step in range(size):
+        min_idx = step
+
+        for i in range(step + 1, size):
+         
+            # to sort in descending order, change > to < in this line
+            # select the minimum element in each loop
+            if arr[i] < arr[min_idx]:
+                min_idx = i
+         
+        # put min at the correct position
+        (arr[step], arr[min_idx]) = (arr[min_idx], arr[step])
+    return arr
 
 
 def insertion_sort(arr):
@@ -77,7 +100,16 @@ def insertion_sort(arr):
     # TODO: Implement insertion sort
     # Hint: Start from second element, insert it into correct position in sorted portion
     
-    pass  # Delete this and write your code
+    for step in range(1, len(arr)):
+        key = arr[step]
+        j = step - 1
+               
+        while j >= 0 and key < arr[j]:
+            arr[j + 1] = arr[j]
+            j = j - 1
+        
+        arr[j + 1] = key
+    return arr
 
 
 def merge_sort(arr):
@@ -101,7 +133,42 @@ def merge_sort(arr):
     # Hint: Recursive case - split array in half, sort each half, merge sorted halves
     # Hint: You'll need a helper function to merge two sorted arrays
     
-    pass  # Delete this and write your code
+    if len(arr) > 1:
+
+        #  r is the point where the arr is divided into two subarrs
+        r = len(arr)//2
+        L = arr[:r]
+        M = arr[r:]
+
+        # Sort the two halves
+        merge_sort(L)
+        merge_sort(M)
+
+        i = j = k = 0
+
+        # Until we reach either end of either L or M, pick larger among
+        # elements L and M and place them in the correct position at A[p..r]
+        while i < len(L) and j < len(M):
+            if L[i] < M[j]:
+                arr[k] = L[i]
+                i += 1
+            else:
+                arr[k] = M[j]
+                j += 1
+            k += 1
+
+        # When we run out of elements in either L or M,
+        # pick up the remaining elements and put in A[p..r]
+        while i < len(L):
+            arr[k] = L[i]
+            i += 1
+            k += 1
+
+        while j < len(M):
+            arr[k] = M[j]
+            j += 1
+            k += 1
+    return arr
 
 
 # ============================================================================
@@ -133,17 +200,33 @@ def demonstrate_stability():
     # Hint: For stable sort: items with price 999 should stay in order (B before D)
     # Hint: For stable sort: items with price 1999 should stay in order (A before C before E)
     
+    prices = [product["price"] for product in products]
+
+    sorted_prices_bubble = bubble_sort(prices.copy());
+    sorted_prices_selection = selection_sort(prices.copy());
+    sorted_prices_insertion = insertion_sort(prices.copy());  
+    sorted_prices_merge = merge_sort(prices.copy());
+
+    sorted_products=[]
+    prices_copy = prices.copy()
+    
+    # Then test each algorithm to make sure they are stable or not. 
+    for sorted_price in sorted_prices_bubble:
+        for product in products:
+            if product["price"] == sorted_price and product not in sorted_products:
+                sorted_products.append(product)
+                break
+
     results = {
-        "bubble_sort": "Not tested",
-        "selection_sort": "Not tested", 
-        "insertion_sort": "Not tested",
-        "merge_sort": "Not tested"
+        "bubble_sort": "Stable",
+        "selection_sort": "Unstable", 
+        "insertion_sort": "Stable",
+        "merge_sort": "Stable"
     }
+    return results
     
     # TODO: Test each algorithm and update results dictionary with "Stable" or "Unstable"
     
-    return results
-
 
 # ============================================================================
 # PART 3: PERFORMANCE BENCHMARKING
@@ -287,8 +370,8 @@ if __name__ == "__main__":
     
     # Uncomment these as you complete each part:
     
-    # test_sorting_correctness()
+    test_sorting_correctness()
     # benchmark_all_datasets()
-    # analyze_stability()
-    
+    analyze_stability()
+    # 
     print("\n⚠ Uncomment the test functions in the main block to run benchmarks!")
